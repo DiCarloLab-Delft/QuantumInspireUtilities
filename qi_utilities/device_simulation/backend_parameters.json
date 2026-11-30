@@ -77,7 +77,7 @@
         },
         "Measurement duration [s]": 1.0e-6,
         "Delay duration [s]": 20e-9,
-        "Base temperature [K]": 20e-3,
+        "Base temperature [K]": 30e-3,
         "Native operations": ["id", "s", "sdg", "t", "tdg",
                               "x", "rx", "y", "ry", "z",
                               "cz", "delay", "reset", "measure"],
@@ -98,157 +98,157 @@
     "Tuna-17": {
         "Qubits": {
             "Q0": {
-                "Frequency [Hz]": 6.251e9,
+                "Frequency [Hz]": 5.768e9,
                 "T1 [s]": 19.2e-6,
                 "T2 [s]": 6.0e-6,
                 "RB error": 4.54e-4,
                 "SSRO": {
-                    "p0given1": 0.0155,
-                    "p1given0": 0.0033
+                    "p0given1": 0.013111,
+                    "p1given0": 0.012928
                 }},
             "Q1": {
-                "Frequency [Hz]": 6.227e9,
+                "Frequency [Hz]": 5.822e9,
                 "T1 [s]": 26.4e-6,
                 "T2 [s]": 13.8e-6,
                 "RB error": 5.06e-4,
                 "SSRO": {
-                    "p0given1": 0.0209,
-                    "p1given0": 0.0018
+                    "p0given1": 0.093935,
+                    "p1given0": 0.042444
                 }},
             "Q2": {
-                "Frequency [Hz]": 5.590e9,
+                "Frequency [Hz]": 5.898e9,
                 "T1 [s]": 26.5e-6,
                 "T2 [s]": 15.5e-6,
                 "RB error": 7.01e-4,
                 "SSRO": {
-                    "p0given1": 0.0110,
-                    "p1given0": 0.0054
+                    "p0given1": 0.017772,
+                    "p1given0": 0.007855
                 }},
             "Q3": {
-                "Frequency [Hz]": 5.757e9,
+                "Frequency [Hz]": 5.864e9,
                 "T1 [s]": 11.8e-6,
                 "T2 [s]": 8.8e-6,
                 "RB error": 0.00153,
                 "SSRO": {
-                    "p0given1": 0.0418,
-                    "p1given0": 0.0233
+                    "p0given1": 0.025165,
+                    "p1given0": 0.021344
                 }},
             "Q4": {
-                "Frequency [Hz]": 5.753e9,
+                "Frequency [Hz]": 5.703e9,
                 "T1 [s]": 24.6e-6,
                 "T2 [s]": 13.1e-6,
                 "RB error": 9.24e-4,
                 "SSRO": {
-                    "p0given1": 0.0442,
-                    "p1given0": 0.0153
+                    "p0given1": 0.029576,
+                    "p1given0": 0.023106
                 }},
             "Q5": {
-                "Frequency [Hz]": 4.484e9,
+                "Frequency [Hz]": 5.716e9,
                 "T1 [s]": 20.6e-6,
                 "T2 [s]": 2.8e-6,
                 "RB error": 5.9e-4,
                 "SSRO": {
-                    "p0given1": 0.0161,
-                    "p1given0": 0.0126
+                    "p0given1": 0.033006,
+                    "p1given0": 0.024924
                 }},
             "Q6": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.783e9,
                 "T1 [s]": 22.5e-6,
                 "T2 [s]": 1.3e-6,
                 "RB error": 0.00168,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.074557,
+                    "p1given0": 0.014520
                 }},
             "Q7": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.513e9,
                 "T1 [s]": 9.7e-6,
                 "T2 [s]": 2.2e-6,
                 "RB error": 0.00258,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.055969,
+                    "p1given0": 0.031636
                 }},
             "Q8": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.776e9,
                 "T1 [s]": 20.3e-6,
                 "T2 [s]": 7.5e-6,
                 "RB error": 9.92e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.043419,
+                    "p1given0": 0.026340
                 }},
             "Q9": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.569e9,
                 "T1 [s]": 26.7e-6,
                 "T2 [s]": 9.7e-6,
                 "RB error": 6.16e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.040224,
+                    "p1given0": 0.025519
                 }},
             "Q10": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.297e9,
                 "T1 [s]": 28.6e-6,
                 "T2 [s]": 26.9e-6,
                 "RB error": 5.81e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.022901,
+                    "p1given0": 0.030470
                 }},
             "Q11": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.564e9,
                 "T1 [s]": 22.9e-6,
                 "T2 [s]": 6.1e-6,
                 "RB error": 5.19e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.031246,
+                    "p1given0": 0.034472
                 }},
             "Q12": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.660e9,
                 "T1 [s]": 19.9e-6,
                 "T2 [s]": 8.9e-6,
                 "RB error": 8.3e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.011349,
+                    "p1given0": 0.014080
                 }},
             "Q13": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.362e9,
                 "T1 [s]": 21.4e-6,
                 "T2 [s]": 23.7e-6,
                 "RB error": 6.12e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.044387,
+                    "p1given0": 0.017499
                 }},
             "Q14": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.792e9,
                 "T1 [s]": 30.0e-6,
                 "T2 [s]": 10.0e-6,
                 "RB error": 5.01e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.031886,
+                    "p1given0": 0.030540
                 }},
             "Q15": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.550e9,
                 "T1 [s]": 28.3e-6,
                 "T2 [s]": 14.8e-6,
                 "RB error": 5.50e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.025327,
+                    "p1given0": 0.030721
                 }},
             "Q16": {
-                "Frequency [Hz]": 4.659e9,
+                "Frequency [Hz]": 5.639e9,
                 "T1 [s]": 19.5e-6,
                 "T2 [s]": 12.6e-6,
                 "RB error": 8.83e-4,
                 "SSRO": {
-                    "p0given1": 0.0171,
-                    "p1given0": 0.0033
+                    "p0given1": 0.024888,
+                    "p1given0": 0.032751
                 }}
         },
         "CZ IRB errors":{
@@ -279,7 +279,7 @@
         },
         "Measurement duration [s]": 300e-9,
         "Delay duration [s]": 20e-9,
-        "Base temperature [K]": 20e-3,
+        "Base temperature [K]": 30e-3,
         "Native operations": ["id", "s", "sdg", "t", "tdg",
                               "x", "rx", "y", "ry", "z", "rz",
                               "cz", "delay", "reset", "measure"],

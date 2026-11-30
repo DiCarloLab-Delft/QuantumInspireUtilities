@@ -10,9 +10,6 @@ import numpy as np
 from qiskit_aer import noise
 from scipy.constants import Planck, Boltzmann
 
-T1_FUDGE_FACTOR = 1.3
-T2_FUDGE_FACTOR = 1.3
-
 def depolarization_param(num_qubits: int,
                          epsilon_cl: float):
     """
@@ -76,11 +73,11 @@ def create_noise_model(processor_specs: dict,
     for qubit_idx in range(len(qubit_list)):
         
         decay_prob = 1 / (1 + np.exp( (-Planck * processor_specs['Qubits'][qubit_list[qubit_idx]]['Frequency [Hz]']) / (Boltzmann * processor_specs['Base temperature [K]']) ))
-        relaxation_dephasing_delay = noise.thermal_relaxation_error(t1 = T1_FUDGE_FACTOR * processor_specs['Qubits'][qubit_list[qubit_idx]]['T1 [s]'],
+        relaxation_dephasing_delay = noise.thermal_relaxation_error(t1 = processor_specs['Qubits'][qubit_list[qubit_idx]]['T1 [s]'],
                                                                     t2 = processor_specs['Qubits'][qubit_list[qubit_idx]]['T2 [s]'],
                                                                     time = processor_specs['Delay duration [s]'],
                                                                     excited_state_population = 1 - decay_prob)
-        relaxation_dephasing_measure = noise.thermal_relaxation_error(t1 = T1_FUDGE_FACTOR * processor_specs['Qubits'][qubit_list[qubit_idx]]['T1 [s]'],
+        relaxation_dephasing_measure = noise.thermal_relaxation_error(t1 = processor_specs['Qubits'][qubit_list[qubit_idx]]['T1 [s]'],
                                                                       t2 = processor_specs['Qubits'][qubit_list[qubit_idx]]['T2 [s]'],
                                                                       time = processor_specs['Measurement duration [s]'],
                                                                       excited_state_population = 1 - decay_prob)
