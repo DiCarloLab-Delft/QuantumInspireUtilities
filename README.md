@@ -50,16 +50,35 @@ After creating a working Python environment (see instructions above) and having 
 
 In order to create your first quantum circuit using the Quantum Inspire SDK, visit https://qutech-delft.github.io/qiskit-quantuminspire/getting_started/submitting.html.
 
-## 3. Device benchmarking module
-This module contains the characterization experiments that are routinely used in a superconducting qubits lab in order to benchmark a quantum processor, adapted for execution on the Tuna backends of Quantum Inspire. With a single line of code, one can measure the relaxation and dephasing times of the qubits, check the calibration of the single-qubit gates, and benchmark the CZ gate as well as the preparation of entangled states. The module also includes a noisy simulator of the Tuna backends, which can be used in place of the hardware whenever the backends are unavailable.
+## 3. Using a noisy simulator of a backend
+The `NoisySimulator` class is built on top of the Qiskit `AerSimulator`, mimicking a Quantum Inspire backend: it has the same native gate set, coupling map and shot limits as the hardware, and returns job results structured like those of the Quantum Inspire SDK.
+
+The noise model is constructed from the device parameters stored in [backend_parameters.json](qi_utilities/device_simulation/backend_parameters.json) (qubit frequencies, $T_1$, $T_2$, randomized benchmarking errors, readout errors and CZ interleaved randomized benchmarking errors), and includes:
+* Single-qubit gate errors: single-qubit depolarizing channel, derived from the randomized benchmarking error of each qubit.
+* Two-qubit gate errors: two-qubit depolarizing channel, derived from the interleaved randomized benchmarking error of each CZ gate.
+* Idling errors: relaxation and pure dephasing channels, applied for every 20 ns cycle of a delay operation.
+* Readout errors: relaxation and pure dephasing channels for the duration of the readout operation, as well as readout assignment errors.
+
+The noise modelling does not capture leakage or crosstalk effects. Individual noise sources can be switched on or off through the `noise_applied` argument, while `ideal_simulation=True` gives a noiseless simulator.
+
+The noisy simulator can be used directly with the `DeviceControl` class (see next section) and the rest of the repository,
+
+```python
+from qi_utilities.device_simulation.simulators import NoisySimulator
+
+backend = NoisySimulator("Tuna-17")   # or "Starmon-7"
+device = DeviceControl(backend)
+```
+
+## 4. Device benchmarking module
+This module contains characterization experiments that are routinely used in a superconducting qubits lab in order to benchmark a quantum processor, adapted for execution on the Tuna backends of Quantum Inspire. With a single line of code, one can measure the relaxation and dephasing times of the qubits, check the calibration of the single-qubit gates, and benchmark the CZ gate as well as the preparation of entangled states.
 
 The module contains the following tools, (along with their section in the tutorial).
 1. The DeviceControl class (Sec. 3 of the [user tutorial](qi_utilities/notebook_guides/1.0_device_benchmarking.ipynb))
 2. Single-qubit benchmark measurements (Sec. 4 of the [user tutorial](qi_utilities/notebook_guides/1.0_device_benchmarking.ipynb))
 3. Two-qubit benchmark measurements (Sec. 5 of the [user tutorial](qi_utilities/notebook_guides/1.0_device_benchmarking.ipynb))
-4. Noisy simulator of the Tuna backends (Sec. 2 of the [user tutorial](qi_utilities/notebook_guides/1.0_device_benchmarking.ipynb))
 
-### 3.1. The DeviceControl class
+### 4.1. The DeviceControl class
 All experiments are executed through the `DeviceControl` class, which serves as a single entry point for benchmarking a backend,
 
 ```python
@@ -83,12 +102,12 @@ Behind the scenes, every `measure_` method:
 
 The data of any previous measurement can be loaded and re-analyzed through the `load_data` method of the corresponding measurement class, by passing the timestamp of the experiment, e.g. `T1_Measurement.load_data(job_timestamp='YYYYMMDD_HHMMSS')` (Sec. 7 of the [user tutorial](qi_utilities/notebook_guides/1.0_device_benchmarking.ipynb)).
 
-### 3.2. Single-qubit benchmark measurements
+### 4.2. Single-qubit benchmark measurements
 The following single-qubit experiments are available, closely following the procedures described in [M. Reed's PhD thesis (2013)](https://arxiv.org/abs/1311.6759), Chapter 5. All idle times are applied in integer multiples of the 20 ns cycle time of the Tuna backends.
 
 | Experiment | Method | What it measures |
 |---|---|---|
-| Rabi oscillation | `measure_rabi` | Population $P(\lvert 1\rangle)$ versus rotation angle, fitted with a cosine. Checks whether the qubit behaves well as a two-level system. |
+| Rabi oscillation | `measure_rabi` | Population $P(\ket{1})$ versus rotation angle, fitted with a cosine. Checks whether the qubit behaves well as a two-level system. |
 | Relaxation time | `measure_T1` | Relaxation time $T_1$ |
 | Ramsey experiment | `measure_T2_ramsey` | Dephasing time $T_2^*$ and qubit detuning |
 | Hahn echo experiment | `measure_T2_echo` | Echo dephasing time $T_2^{\text{echo}}$ |
@@ -98,7 +117,7 @@ The following single-qubit experiments are available, closely following the proc
 In a $T_1$ measurement the qubit is excited with a $\pi$ pulse and left idle for a varied time $t$, with its excited state population decaying as
 
 $$
-P(\lvert 1\rangle) = a\cdot e^{-t/T_1} + b.
+P(\ket{1}) = a\cdot e^{-t/T_1} + b. \displaystyle
 $$
 
 <p align="center">
@@ -108,7 +127,7 @@ $$
 In a Ramsey experiment the qubit is placed on the equator of the Bloch sphere with a $\pi/2$ pulse, evolves freely for a time $t$, and is rotated back with a second $\pi/2$ pulse. An artificial detuning $f$ is imposed through a virtual Z rotation, such that the population follows a damped oscillation,
 
 $$
-P(\lvert 1\rangle) = a\cdot e^{-t/T_2^*}\cos(2\pi f t + \phi) + b.
+P(\ket{1}) = a\cdot e^{-t/T_2^*}\cos(2\pi f t + \phi) + b. \displaystyle
 $$
 
 <p align="center">
@@ -117,40 +136,22 @@ $$
 
 In case a double beating is detected in the data (e.g. due to a qubit frequency switching between two values), the experiment is automatically re-launched with two adjusted artificial detunings. The Hahn echo experiment adds a refocusing $\pi$ pulse in the middle of the free evolution, making the qubit insensitive to low-frequency noise, typically resulting in $T_2^{\text{echo}} > T_2^*$.
 
-### 3.3. Two-qubit benchmark measurements
-The CZ gate is characterized with the conditional oscillation experiment (`measure_conditional_oscillation`), following [M. A. Rol's PhD thesis (2020)](https://doi.org/10.4233/uuid:0a2ba212-f6bf-4c64-8f3d-b707f1e44953), Section 7.5.4. For each qubit pair, a Ramsey-like experiment is performed on the target qubit with the control qubit either in $\lvert 0\rangle$ ("Off") or in $\lvert 1\rangle$ ("On"). The phase difference between the two oscillations gives the conditional phase $\phi_c$ of the CZ gate, ideally $180^\circ$, while the missing fraction $m$ of the control qubit gives an estimate for the leakage of the gate, $L_1 \approx m/2$. Multiple CZ repetitions can be used to amplify phase errors.
+### 4.3. Two-qubit benchmark measurements
+The CZ gate is characterized with the conditional oscillation experiment (`measure_conditional_oscillation`), following [M. A. Rol's PhD thesis (2020)](https://doi.org/10.4233/uuid:0a2ba212-f6bf-4c64-8f3d-b707f1e44953), Section 7.5.4. For each qubit pair, a Ramsey-like experiment is performed on the target qubit with the control qubit either in $\lvert 0\rangle$ ("Off") or in $\ket{1}$ ("On"). The phase difference between the two oscillations gives the conditional phase $\phi_c$ of the CZ gate, ideally $180^\circ$, while the missing fraction $m$ of the control qubit gives an estimate for the leakage of the gate, $L_1 \approx m/2$. Multiple CZ repetitions can be used to amplify phase errors.
 
 The preparation of entangled states is benchmarked with two-qubit state tomography of a Bell state (`measure_bell_state_fidelity`). Both qubits are measured in all 9 two-qubit Pauli bases, and a physical density matrix $\rho = T^\dagger T / \mathrm{Tr}(T^\dagger T)$, with $T$ a lower triangular matrix, is fitted to the measured expectation values. The Bell-state fidelity is then given by
 
 $$
-F = \langle \psi \rvert \rho \lvert \psi \rangle,
+F = \bra{\psi} \rho \ket{\psi},
 $$
 
-with $\lvert \psi \rangle$ the target Bell state.
+with $\ket{\psi}$ the target Bell state.
 
 <p align="center">
     <img src="qi_utilities/notebook_guides/figures/1.0_figures/bell_state_tomography.png" width="900">
 </p>
 
-### 3.4. Noisy simulator of the Tuna backends
-The `NoisySimulator` class is built on top of the Qiskit `AerSimulator`, mimicking a Quantum Inspire backend: it has the same native gate set, coupling map and shot limits as the hardware, and returns job results structured like those of the Quantum Inspire SDK. It can therefore be used directly with the `DeviceControl` class and the rest of the repository,
-
-```python
-from qi_utilities.device_simulation.simulators import NoisySimulator
-
-backend = NoisySimulator("Tuna-17")   # or "Starmon-7"
-device = DeviceControl(backend)
-```
-
-The noise model is constructed from the device parameters stored in [backend_parameters.json](qi_utilities/device_simulation/backend_parameters.json) (qubit frequencies, $T_1$, $T_2$, randomized benchmarking errors, readout errors and CZ interleaved randomized benchmarking errors), and includes:
-* Single-qubit gate errors: single-qubit depolarizing channel, derived from the randomized benchmarking error of each qubit.
-* Two-qubit gate errors: two-qubit depolarizing channel, derived from the interleaved randomized benchmarking error of each CZ gate.
-* Idling errors: relaxation and pure dephasing channels, applied for every 20 ns cycle of a delay operation.
-* Readout errors: relaxation and pure dephasing channels for the duration of the readout operation, as well as readout assignment errors.
-
-The noise modelling does not capture leakage or crosstalk effects. Individual noise sources can be switched on or off through the `noise_applied` argument, while `ideal_simulation=True` gives a noiseless simulator.
-
-## 4. Error mitigation module
+## 5. Error mitigation module
 This module contains utility functions enabling quantum error mitigation using the zero-noise extrapolation (ZNE) technique on the superconducting backends of Quantum Inspire. These tools focus on the CZ gate, as this is the only native 2-qubit gate of the Tuna backends, but they can in principle be used for any other kind of two-qubit gate on any hardware.
 
 The module contains the following tools for performing error mitigation, (along with their section in the tutorial).
@@ -159,7 +160,7 @@ The module contains the following tools for performing error mitigation, (along 
 3. Probabilistic error amplification (PEA) (Sec. 5 of the [user tutorial](qi_utilities/notebook_guides/2.0_error_mitigation.ipynb))
 4. Zero-noise extrapolation (ZNE) (Sec. 5 of the [user tutorial](qi_utilities/notebook_guides/2.0_error_mitigation.ipynb))
 
-### 4.1. Pauli twirling
+### 5.1. Pauli twirling
 
 We describe a noisy CZ gate $\widetilde{\mathrm{CZ}}$ as a general noise channel $\Lambda$ acting before an ideal CZ operation.
 
@@ -179,7 +180,7 @@ where $\Lambda_P$ is the Pauli channel and $P_i$ the two-qubit Pauli operator.
     <img src="qi_utilities/notebook_guides/figures/2.0_figures/pauli_twirling.jpg" width="800">
 </p>
 
-### 4.2. Learning the noise of a CZ gate
+### 5.2. Learning the noise of a CZ gate
 The noise learning tools closely follow the procedure shown by [van den Berg, E., Minev, Z.K., Kandala, A. et al (2023)](https://doi.org/10.1038/s41567-023-02042-2), with the exception that we assume that when multiple CZ gates are performed in parallel, the noise channel can be approximated as multiple two-qubit noise channels acting on the individual CZ gates (assumes no or low CZ crosstalk).
 
 <p align="center">
@@ -194,7 +195,7 @@ The first step in the noise learning procedure is to learn the Pauli fidelities 
 
 We use the symmetry condition assumption used by [van den Berg, E., Minev, Z.K., Kandala, A. et al (2023)](https://doi.org/10.1038/s41567-023-02042-2) to solve the issue of the occuring pairs of Pauli fidelities: the two fidelities that appear in each pair are treated as equal. Finally we can fit the noise model and obtain the Pauli error rates ($\lambda_i$).
 
-### 4.3. Probabilistic error amplification (PEA)
+### 5.3. Probabilistic error amplification (PEA)
 The noise amplification closely follows the procedure shown by [Kim, Y., Eddins, A., Anand, S. et al (2023)](https://doi.org/10.1038/s41586-023-06096-3).
 We can selectively amplify the effective noise of a CZ gate once we have learned its twirled noise $\Lambda_P$. We sample errors from the noise model and apply them before the (Pauli twirled) CZ gate. Averaging over different randomizations adds an additional Pauli channel $\Lambda_P$ in front of the CZ gate with an appropriate scale factor $\alpha$, resulting in an effective noise gain of $G=\alpha+1$.
 
@@ -206,14 +207,14 @@ We can selectively amplify the effective noise of a CZ gate once we have learned
     <img src="qi_utilities/notebook_guides/figures/2.0_figures/effective_noise_gain.jpg" width="700">
 </p>
 
-### 4.4. Zero-noise extrapolation (ZNE)
+### 5.4. Zero-noise extrapolation (ZNE)
 Once we have executed a circuit at multiple different noise gains $G$, we can use ZNE to get a noise mitigated estimate of the expectation values $E^{\text{ZNE}}$. We perform a fit (linear or exponential) on the measured expectation values $E(G)$; by extrapolating this fit to $G=0$ we get the noise-mitigated estimate of the expectation value.
 
 <p align="center">
     <img src="qi_utilities/notebook_guides/figures/2.0_figures/ZNE.png" width="700">
 </p>
 
-## 5. TODOs
+## 6. TODOs
 [2026-01-20] Current list of targeted upcoming new features:
 
 * Create utility functions and a demonstration notebook guide on variational quantum algorithms.
